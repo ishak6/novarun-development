@@ -40,12 +40,12 @@ This document records only capabilities integrated into the current Android app.
 
 ## LAN server authentication and HTTPS
 
-- LAN binding is opt-in and uses TLS 1.2 or TLS 1.3 with a P-256 ECDSA identity generated and retained by Android Keystore under the v3 alias on the current main branch.
+- LAN binding is opt-in and uses TLS 1.2 or TLS 1.3 with a P-256 ECDSA identity generated and retained by Android Keystore (identity version v3).
 - The v3 migration retires legacy RSA v1/v2 aliases only after the new ECDSA certificate and SSLContext are usable. The displayed SHA-256 fingerprint changes during this migration; users must verify the new fingerprint again.
 - The certificate is self-signed and device-local. Verify the displayed SHA-256 fingerprint before trusting it; HTTPS does not establish public-CA trust or automatic hostname/IP validation.
 - Password protection can be enabled or disabled while the server is stopped. Credentials are encrypted at rest using Android Keystore AES-GCM.
 - Password OFF allows any reachable LAN client to access served project content. Keep LAN sharing disabled on untrusted networks.
-- PR #23's Android instrumentation test passed in Actions run [#400](https://github.com/ishak6/novarun-development/actions/runs/45823757751): it verifies persistent Keystore fingerprint, TLS 1.2/1.3 handshakes and rejection of a plaintext peer without app-process crash. Post-merge main run #401 is pending. Physical browser trust/fingerprint validation remains a release gate.
+- Android Keystore ECDSA TLS 1.2 and TLS 1.3 handshake tests passed in CI (#400, #401). Physical-device/browser trust and handshake testing remain release gates.
 
 ## 16 KB Android page-size compatibility
 
