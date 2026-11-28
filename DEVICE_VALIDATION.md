@@ -4,15 +4,12 @@ This checklist covers device-only release gates that Android Emulator CI cannot 
 
 ## Test build
 
-- Integration candidate: [NovaRun Debug APK 384.1](https://github.com/ishak6/novarun-development/releases/tag/novarun-debug-384-1)
-- APK: [app-debug.apk](https://github.com/ishak6/novarun-development/releases/download/novarun-debug-384-1/app-debug.apk)
-- Release asset SHA-256 (GitHub asset digest): `3647b20d76809da5f172d5d2d79db7af3942c8b927ed07cd26067bce987daf70`
-- CI run: [#384](https://github.com/ishak6/novarun-development/actions/runs/45611392853) — Build, Android Emulator runtime and publish succeeded; the emulator reported 18 passing instrumentation tests.
-- This APK was built from the integration branch plus this checklist. It contains the integration code from PR #16; it is not the older main-branch build from the documentation-only PR #19 check.
-- Separate main-branch 16 KB candidate: [Actions run #395 — NovaRun-Debug-APK artifact](https://github.com/ishak6/novarun-development/actions/runs/45821935176/artifacts/15116804703). This build contains the merged 16 KB native alignment changes and passed on a 16 KB x86_64 emulator. It is based on main and does **not** contain the unmerged PR #16 integration changes. Use it to validate the main-branch 16 KB build on a physical arm64 device; do not assume APK 384.1 has the 16 KB changes.
-- The #395 artifact is an Actions artifact, not a permanent GitHub Release. Its Debug signing key may differ from APK 384.1.
-- Post-merge main candidate with both 16 KB alignment and the ECDSA Keystore fix: [Actions run #401](https://github.com/ishak6/novarun-development/actions/runs/45824645651). At the time this checklist was updated, its Build and runtime jobs were still running; download/use its Debug APK only after both jobs succeed. This main build still does **not** contain the unmerged PR #16 integration changes.
-- The LAN certificate fingerprint changes when the app migrates from the old RSA identity to the P-256 ECDSA v3 identity. Verify the new fingerprint shown by NovaRun; do not rely on a previously trusted fingerprint.
+- Main-branch candidate: [Run #401](https://github.com/ishak6/novarun-development/actions/runs/45824645651) — commit `d2ccb0801cc4b71db779dd09b4d87ea670f74d82`.
+- Debug APK artifact: [Download from Actions](https://github.com/ishak6/novarun-development/actions/runs/45824645651/artifacts/15118814232).
+- Run #401 Build Debug APK and Android Emulator runtime jobs both succeeded after merging 16 KB alignment and P-256 ECDSA TLS changes. Use the artifact for physical-device testing; it is an Actions artifact and may expire.
+- Older integration candidate: [Debug APK release 384.1](https://github.com/ishak6/novarun-development/releases/tag/novarun-debug-384-1). It includes PR #16 integration, but it is not the latest main-branch ECDSA + 16 KB candidate.
+
+The latest main-branch artifact has no permanent release checksum published in this checklist. Download it from the linked Actions artifact and verify the downloaded file locally before installation.
 
 Before testing, export/backup important projects. These Debug APKs are not signed with a stable release key, so Android may reject an in-place update from a differently signed NovaRun build. Do not uninstall an existing app until its project data is backed up.
 
