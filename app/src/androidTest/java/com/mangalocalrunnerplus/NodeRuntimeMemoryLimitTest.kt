@@ -37,7 +37,9 @@ class NodeRuntimeMemoryLimitTest {
             val port = ServerSocket(0).use { it.localPort }
             NodeProjectService.start(context, project, port)
 
-            val startDeadline = System.currentTimeMillis() + 30_000L
+            // Cold Android emulators can delay starting the isolated :nodejs process.
+            // The service still enforces its own 30-second listener deadline after start.
+            val startDeadline = System.currentTimeMillis() + 60_000L
             var state = NodeStateStore.read(context)
             while (System.currentTimeMillis() < startDeadline &&
                 state.status !in setOf("RUNNING", "ERROR", "STOPPED")
