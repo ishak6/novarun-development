@@ -53,11 +53,55 @@ internal class NodeNativeBridge {
     ): Int
 }
 
+internal data class NodeBackendProject(val root: File, val entry: File)
+
 internal data class NodeLaunchPlan(
     val root: File, val entry: File, val port: Int, val warnings: List<String>
 ) {
     companion object {
         const val BUNDLED_NODE_VERSION = "24.22.1"
+
+        /**
+         * Detect a package-backed server without requiring its dependencies to be installed
+         * or its Node engine range to be runnable. Preview routing must still recognize a
+         * backend project so it does not silently fall back to an incomplete static preview.
+         * This method only inspects paths and package presence; it never executes project code.
+         */
+        fun detectBackend(project: File): NodeBackendProject? = runCatching {
+            val selectedRoot = project.canonicalFile
+            if (!selectedRoot.isDirectory || !selectedRoot.canRead()) return@runCatching null
+
+            val candidateDirectories = sequenceOf(selectedRoot) + selectedRoot.walkTopDown()
+                .onEnter { directory ->
+                    directory == selectedRoot || directory.name.lowercase() !in ignoredDirectories
+                }
+                .maxDepth(8)
+                .filter { directory ->
+                    directory.isDirectory &&
+                        directory.canonicalFile.path.startsWith(selectedRoot.path + File.separator)
+                }
+                .sortedBy { it.relativeTo(selectedRoot).invariantSeparatorsPath.count { ch -> ch == '/' } }
+
+            val backendRoot = candidateDirectories.firstOrNull { directory ->
+                File(directory, "package.json").isFile && findBackendEntry(directory) != null
+            } ?: return@runCatching null
+            val entry = findBackendEntry(backendRoot) ?: return@runCatching null
+            NodeBackendProject(backendRoot.canonicalFile, entry.canonicalFile)
+        }.getOrNull()
+
+        private fun findBackendEntry(root: File): File? {
+            val canonicalRoot = root.canonicalFile
+            return sequenceOf("server.js", "src/server.js", "backend/server.js")
+                .map { File(canonicalRoot, it) }
+                .firstOrNull { candidate ->
+                    runCatching {
+                        val canonical = candidate.canonicalFile
+                        canonical.isFile && canonical.canRead() &&
+                            canonical.path.startsWith(canonicalRoot.path + File.separator)
+                    }.getOrDefault(false)
+                }
+        }
+
         private val entryNames = listOf("server.js", "index.js", "app.js", "src/server.js", "src/index.js", "backend/server.js")
         private val ignoredDirectories = setOf(".git", ".gradle", ".idea", "node_modules", "vendor", ".next", ".nuxt", ".cache")
 
