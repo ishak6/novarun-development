@@ -4,18 +4,20 @@ This checklist covers device-only release gates that Android Emulator CI cannot 
 
 ## Test build
 
-- Main-branch candidate: [Run #401](https://github.com/ishak6/novarun-development/actions/runs/45824645651) — commit `d2ccb0801cc4b71db779dd09b4d87ea670f74d82`.
-- Debug APK artifact: [Download from Actions](https://github.com/ishak6/novarun-development/actions/runs/45824645651/artifacts/15118814232).
-- Run #401 Build Debug APK and Android Emulator runtime jobs both succeeded after merging 16 KB alignment and P-256 ECDSA TLS changes. Use the artifact for physical-device testing; it is an Actions artifact and may expire.
+- Main-branch candidate: [Run #405](https://github.com/ishak6/novarun-development/actions/runs/46261862532) — commit `5a1b209c4498ed23387bd68b197e67c290847d4d`.
+- Debug APK artifact: [Download from Actions](https://github.com/ishak6/novarun-development/actions/runs/46261862532/artifacts/15310004303).
+- Run #405 Build Debug APK and Android Emulator runtime jobs both succeeded. The runtime suite passed **6/6 instrumentation tests**, including Node.js V8 heap-cap verification and ECDSA TLS 1.2/1.3 handshakes.
+- The build verified every packaged native library's ELF LOAD alignment at 16 KB for both `arm64-v8a` and `x86_64`, and passed APK `zipalign -P 16`. The runtime job used an Android 15 `google_apis_ps16k` x86_64 emulator and reported a **16384-byte** page size.
+- Actions artifact ZIP SHA-256: `1b010ca45380661fdd76aa768914d9d50d36f9b5376f2166679b657654e181c6`. This is the artifact archive digest, not a separately published APK signature or permanent release checksum.
 - Older integration candidate: [Debug APK release 384.1](https://github.com/ishak6/novarun-development/releases/tag/novarun-debug-384-1). It includes PR #16 integration, but it is not the latest main-branch ECDSA + 16 KB candidate.
 
-The latest main-branch artifact has no permanent release checksum published in this checklist. Download it from the linked Actions artifact and verify the downloaded file locally before installation.
+Run #405 is an Actions artifact and may expire. Verify the downloaded APK locally before installation; physical arm64 device validation remains outstanding.
 
 Before testing, export/backup important projects. Debug APKs may not share a stable signing key, so Android may reject an in-place update from a differently signed NovaRun build. Do not uninstall an existing app until its project data is backed up.
 
 ## A. Install and record device details
 
-1. Download the APK from the release link above.
+1. Download the APK from the Run #405 Actions artifact link above.
 2. Install it using Android's package installer. If signature mismatch is shown, stop; back up app data before considering uninstall/reinstall.
 3. Record: phone model, Android version, CPU ABI (arm64-v8a expected for most current phones), NovaRun version and install result.
 4. Grant only permissions required for the test. Do not grant unrelated accessibility, device-admin or special access.
