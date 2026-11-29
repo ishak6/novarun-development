@@ -55,7 +55,10 @@ fun WebPreviewScreen(
     // Backend projects must run through NodeProjectService. Static preview only
     // serves files and cannot provide server.js API routes or SQLite operations.
     val nodeBackendPlan = remember(projectDirectory) {
-        NodeLaunchPlan.create(projectDirectory, 3000).getOrNull()
+        NodeLaunchPlan.create(projectDirectory, 3000).getOrNull()?.takeIf { plan ->
+            // Avoid treating ordinary frontend index.js/app.js files as a backend.
+            File(plan.root, "package.json").isFile && plan.entry.name == "server.js"
+        }
     }
 
     var previewServer by remember(projectDirectory) {
