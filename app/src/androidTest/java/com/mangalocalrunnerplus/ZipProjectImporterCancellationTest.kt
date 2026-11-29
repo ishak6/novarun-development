@@ -37,7 +37,10 @@ class ZipProjectImporterCancellationTest {
                 limits = ZipImportLimits(),
                 cancellationCheck = {
                     cancellationChecks += 1
-                    if (cancellationChecks == 4) {
+                    // Checks 1–4 cover both importer entry points, the first ZIP
+                    // entry, and the first decompression read. Check 5 cancels
+                    // after that first 8 KiB chunk has actually been written.
+                    if (cancellationChecks == 5) {
                         throw CancellationException(cancellationMessage)
                     }
                 }
@@ -47,7 +50,11 @@ class ZipProjectImporterCancellationTest {
             assertEquals(cancellationMessage, cancelled.message)
         }
 
-        assertTrue("Cancellation must happen after extraction has started.", cancellationChecks >= 4)
+        assertEquals(
+            "Cancellation must happen after at least one decompression chunk was written.",
+            5,
+            cancellationChecks
+        )
         val after = projectsDirectory.listFiles()?.map { it.name }?.toSet().orEmpty()
         assertEquals("Cancelled import must not leave temporary or final project directories.", before, after)
     }
