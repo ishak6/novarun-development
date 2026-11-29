@@ -12,7 +12,7 @@ This document records only capabilities integrated into the current Android app.
 | .gitkeep | Project metadata | Preserved by ZIP import; hidden from public HTTP serving with other dotfiles |
 | SQL | Executable with limits | Project-isolated SQLite database |
 | Python | Executable with limits; CI bridge verified | CPython 3.11 via Chaquopy; Android-specific package limitations; physical-device verification remains required |
-| Node.js | Embedded runtime integrated; emulator verified | Node.js Mobile 24.22.1 full build is packaged for arm64-v8a and x86_64. The release archive SHA-256 is pinned and verified in CI; the full build retains built-in `node:sqlite`. The runner applies a 256 MiB V8 old-space cap and 16 MiB semi-space setting. This limits V8-managed heap only; it is not a total RSS, native-memory, CPU, filesystem or network quota. The x86_64 Android emulator starts both supplied ZIP backends and verifies HTTP, SQLite, logs and Stop behavior. Physical-device ABI and lifecycle validation remain required |
+| Node.js | Embedded runtime integrated; emulator verified | Node.js Mobile 24.22.1 full build is packaged for arm64-v8a and x86_64. The release archive SHA-256 is pinned and verified in CI; the full build retains built-in `node:sqlite`. The runner applies a 256 MiB V8 old-space cap and 16 MiB semi-space setting. This limits V8-managed heap only; it is not a total RSS, native-memory, CPU, filesystem or network quota. CI verifies 16 KB ELF LOAD alignment for every packaged native library in arm64-v8a and x86_64 plus APK zipalign; the x86_64 google_apis_ps16k emulator reports a 16384-byte page size. Run #405 passed 6/6 instrumentation tests, including both supplied ZIP backends, ECDSA TLS 1.2/1.3 and the V8 heap-limit check. Physical-device ABI and lifecycle validation remain required |
 | npm / npx | Not integrated | package.json and lockfiles are inspected; no npm/npx CLI or dependency installation is bundled. Existing node_modules may be used by the Node server; lifecycle scripts are never auto-run |
 | PHP | Planned | Composer/PHP manifests are inspected; no PHP CLI runtime is bundled or executed |
 | Java | Planned | Requires compiler, DEX conversion, dependency resolution and constrained class loading |
@@ -44,7 +44,7 @@ This document records only capabilities integrated into the current Android app.
 - The certificate is self-signed and device-local. Verify the displayed SHA-256 fingerprint before trusting it; HTTPS does not establish public-CA trust or automatic hostname/IP validation.
 - Password protection can be enabled or disabled while the server is stopped. Credentials are encrypted at rest using Android Keystore AES-GCM.
 - Password OFF allows any reachable LAN client to access served project content. Keep LAN sharing disabled on untrusted networks.
-- Android Keystore ECDSA TLS 1.2 and TLS 1.3 handshake tests passed in CI (#400, #401). Physical-device/browser trust and handshake testing remain release gates.
+- Android Keystore ECDSA TLS 1.2 and TLS 1.3 handshake tests passed in CI (#400, #401, #405). Physical-device/browser trust and handshake testing remain release gates.
 
 ## Remaining integration gates
 
