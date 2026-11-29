@@ -54,11 +54,8 @@ fun WebPreviewScreen(
     val projectRoot = validation.projectRoot
     // Backend projects must run through NodeProjectService. Static preview only
     // serves files and cannot provide server.js API routes or SQLite operations.
-    val nodeBackendPlan = remember(projectDirectory) {
-        NodeLaunchPlan.create(projectDirectory, 3000).getOrNull()?.takeIf { plan ->
-            // Avoid treating ordinary frontend index.js/app.js files as a backend.
-            File(plan.root, "package.json").isFile && plan.entry.name == "server.js"
-        }
+    val nodeBackend = remember(projectDirectory) {
+        NodeLaunchPlan.detectBackend(projectDirectory)
     }
 
     var previewServer by remember(projectDirectory) {
@@ -90,7 +87,7 @@ fun WebPreviewScreen(
     // assets and client-side routes run in a normal same-origin context.
     // The preview listener is bound to loopback only and is not LAN-visible.
     LaunchedEffect(projectRoot, nodeServerUrl) {
-        if (nodeServerUrl != null || nodeBackendPlan != null) return@LaunchedEffect
+        if (nodeServerUrl != null || nodeBackend != null) return@LaunchedEffect
         if (projectRoot == null || !validation.isValid) return@LaunchedEffect
 
         val started = withContext(Dispatchers.IO) {
@@ -220,7 +217,7 @@ fun WebPreviewScreen(
         Spacer(Modifier.height(10.dp))
 
         when {
-            nodeBackendPlan != null && nodeServerUrl == null -> Column(
+            nodeBackend != null && nodeServerUrl == null -> Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
@@ -234,7 +231,7 @@ fun WebPreviewScreen(
                     color = Color.White, fontSize = 13.sp
                 )
                 Text(
-                    "Detected: " + nodeBackendPlan.root.name + "/" + nodeBackendPlan.entry.relativeTo(nodeBackendPlan.root).invariantSeparatorsPath,
+                    "Detected: " + nodeBackend.root.name + "/" + nodeBackend.entry.relativeTo(nodeBackend.root).invariantSeparatorsPath,
                     color = Color(0xFF30D158), fontSize = 11.sp
                 )
             }
