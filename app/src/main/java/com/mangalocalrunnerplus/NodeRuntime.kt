@@ -252,10 +252,10 @@ class NodeProjectService : Service() {
         val p = plan.getOrThrow()
         val log = File(filesDir, "node-backend-${p.root.name.hashCode()}-$port.log")
         try {
-            log.writeText("NovaRun embedded Node.js 24.22.1\\nProject: ${p.root.name}\\nEntry: ${p.entry.relativeTo(p.root).path}\\n")
+            log.writeText("NovaRun embedded Node.js 24.22.1\nProject: ${p.root.name}\nEntry: ${p.entry.relativeTo(p.root).path}\n")
             // Write service diagnostics before the native reader snapshots the initial length.
             if (p.warnings.isNotEmpty()) {
-                log.appendText("\\nCompatibility notes:\\n- " + p.warnings.joinToString("\\n- ") + "\\n")
+                log.appendText("\nCompatibility notes:\n- " + p.warnings.joinToString("\n- ") + "\n")
             }
             check(NodeLogRetention.prune(filesDir, log)) {
                 "Could not enforce the Node log retention limit (10 files / 20 MiB). Free app storage and retry."
