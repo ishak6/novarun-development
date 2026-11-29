@@ -37,10 +37,10 @@ class ZipProjectImporterCancellationTest {
                 limits = ZipImportLimits(),
                 cancellationCheck = {
                     cancellationChecks += 1
-                    // Checks 1–4 cover both importer entry points, the first ZIP
-                    // entry, and the first decompression read. Check 5 cancels
-                    // after that first 8 KiB chunk has actually been written.
-                    if (cancellationChecks == 5) {
+                    // Check 1 enters the stream importer, check 2 begins the ZIP
+                    // entry, and check 3 precedes the first read. The first 8 KiB
+                    // chunk is written before check 4 cancels the next read.
+                    if (cancellationChecks == 4) {
                         throw CancellationException(cancellationMessage)
                     }
                 }
@@ -51,8 +51,8 @@ class ZipProjectImporterCancellationTest {
         }
 
         assertEquals(
-            "Cancellation must happen after at least one decompression chunk was written.",
-            5,
+            "Cancellation must happen after the first decompression chunk was written.",
+            4,
             cancellationChecks
         )
         val after = projectsDirectory.listFiles()?.map { it.name }?.toSet().orEmpty()
