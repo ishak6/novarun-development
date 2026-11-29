@@ -2,6 +2,8 @@ package com.mangalocalrunnerplus
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -140,4 +142,39 @@ class NodeLaunchPlanTest {
             root.deleteRecursively()
         }
     }
+    
+    @Test
+    fun detectsNestedBackendEvenWhenDependenciesAreNotInstalled() {
+        val root = project {
+            val nested = File(it, "store")
+            assertTrue(nested.mkdirs())
+            File(nested, "package.json").writeText("""{"dependencies":{"express":"^4.0.0"}}""")
+            File(nested, "server.js").writeText("console.log('backend')")
+        }
+        try {
+            val detected = NodeLaunchPlan.detectBackend(root)
+            assertNotNull(detected)
+            assertEquals(File(root, "store").canonicalFile, detected?.root)
+            assertEquals(File(root, "store/server.js").canonicalFile, detected?.entry)
+            assertFalse("The launch plan must still reject missing dependencies.",
+                NodeLaunchPlan.create(root, 3000).isSuccess)
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun doesNotTreatStaticFrontendIndexJsAsBackend() {
+        val root = project {
+            File(it, "package.json").writeText("""{"scripts":{"build":"vite"}}""")
+            File(it, "index.js").writeText("console.log('frontend tooling')")
+            File(it, "index.html").writeText("<html></html>")
+        }
+        try {
+            assertNull(NodeLaunchPlan.detectBackend(root))
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
 }
