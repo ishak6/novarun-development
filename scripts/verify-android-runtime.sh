@@ -37,16 +37,8 @@ timeout 10m adb install --no-streaming -r "$TEST_APK"
 TEST_PACKAGE="com.mangalocalrunnerplus.test"
 echo "Instrumentation package: $TEST_PACKAGE"
 
-set +e
-adb shell am instrument -w -r "$TEST_PACKAGE/androidx.test.runner.AndroidJUnitRunner" > "$REPORT_DIR/instrumentation.txt" 2>&1
-TEST_EXIT=$?
-set -e
-cat "$REPORT_DIR/instrumentation.txt"
-adb logcat -d -t 5000 > "$REPORT_DIR/logcat.txt" || true
-
-# Capture a real device framebuffer from the installed NovaRun Activity. This
-# is intentionally separate from instrumentation assertions so a failed test
-# run can still publish the UI state that preceded the failure.
+# Capture the clean installed-app UI before the ZIP/runtime instrumentation
+# suite exercises services and background processes on the emulator.
 echo "Launching NovaRun to capture its emulator UI..."
 adb shell am force-stop com.mangalocalrunnerplus
 LAUNCH_OUTPUT="$(adb shell am start -W -n com.mangalocalrunnerplus/.MainActivity 2>&1)"
@@ -74,6 +66,13 @@ if [ "$PNG_SIGNATURE" != "89504e470d0a1a0a" ]; then
   exit 1
 fi
 echo "Captured NovaRun emulator screenshot: $SCREENSHOT ($(wc -c < "$SCREENSHOT") bytes)."
+
+set +e
+adb shell am instrument -w -r "$TEST_PACKAGE/androidx.test.runner.AndroidJUnitRunner" > "$REPORT_DIR/instrumentation.txt" 2>&1
+TEST_EXIT=$?
+set -e
+cat "$REPORT_DIR/instrumentation.txt"
+adb logcat -d -t 5000 > "$REPORT_DIR/logcat.txt" || true
 
 if [ "$TEST_EXIT" -ne 0 ] || ! grep -Eq 'OK.*[0-9]+ tests?' "$REPORT_DIR/instrumentation.txt" || grep -Eq 'FAILURES!!!|INSTRUMENTATION_FAILED|shortMsg=' "$REPORT_DIR/instrumentation.txt"; then
   echo "Android instrumentation tests did not pass."
