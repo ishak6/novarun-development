@@ -8,6 +8,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -26,6 +27,7 @@ class PythonRuntimeConcurrencyTest {
         val start = CountDownLatch(1)
 
         try {
+            coroutineScope {
             val script = """
                 import os
                 import time
@@ -69,6 +71,7 @@ class PythonRuntimeConcurrencyTest {
             assertTrue(secondResult.output.contains("START=${secondRoot.canonicalPath}"))
             assertTrue(secondResult.output.contains("END=${secondRoot.canonicalPath}"))
             assertFalse(secondResult.output.contains(firstRoot.canonicalPath))
+            }
         } finally {
             start.countDown()
             firstRoot.deleteRecursively()
