@@ -4,16 +4,16 @@ This checklist covers device-only release gates that Android Emulator CI cannot 
 
 ## Test build
 
-- Main-branch candidate: [Run #421](https://github.com/ishak6/novarun-development/actions/runs/46265678008) — commit `57111f92f3fc8a6d05eddaf54ac0074d6891c3c8`.
-- Debug APK artifact: [Download from Actions](https://github.com/ishak6/novarun-development/actions/runs/46265678008/artifacts/15311717196).
-- Run #421 Build Debug APK and Android Emulator runtime jobs both succeeded. The runtime suite passed **7/7 instrumentation tests**, including both supplied ZIP import → static preview → Node backend health checks, SQLite database creation, storefront/CSS serving, Android Keystore ECDSA TLS 1.2/1.3 handshakes, loopback-only cleartext policy, Node output quota, V8 heap cap and cancellable ZIP extraction.
-- The build verified the packaged Node.js ABIs and native dependencies, every packaged native library's ELF LOAD alignment at 16 KB for both `arm64-v8a` and `x86_64`, and APK `zipalign -P 16`. The runtime workflow used an Android 15 `google_apis_ps16k` x86_64 emulator; `scripts/verify-android-runtime.sh` explicitly requires `getconf PAGE_SIZE` to return **16384**.
-- APK size: **248,901,059 bytes**. APK SHA-256: `909c4b69e26a9dc171e3ac8ba6c6044d12c906aa10e29e6347d095082a96c8e0`.
-- Actions APK artifact ZIP SHA-256: `c7ea3fd51e0852b04c0dfad79b10b77238fcd9dbe051eefad0c1aaed030ff504`. This is the downloaded artifact archive digest, not the APK digest.
-- Runtime report artifact: [Download from Actions](https://github.com/ishak6/novarun-development/actions/runs/46265678008/artifacts/15312366734). Its ZIP SHA-256 is `4d866dbe249b0f7af0548bc88391e6cc186a7ea6652127062605a782e4464497`.
-- Older integration candidate: [Debug APK release 384.1](https://github.com/ishak6/novarun-development/releases/tag/novarun-debug-384-1). It includes PR #16 integration, but it is not the latest main-branch candidate.
+- PR candidate: [Run #430](https://github.com/ishak6/novarun-development/actions/runs/49545101572) — commit `1ebde8ca2ff985acead2055a907035647ca35088`, branch `runtime/serialize-python-interpreter-mainline`.
+- Debug APK artifact: [Download from Actions](https://github.com/ishak6/novarun-development/actions/runs/49545101572/artifacts/16882366720).
+- Run #430 Build Debug APK and Android Emulator runtime jobs both completed successfully. The runtime instrumentation report states **8/8 tests passed**. The deterministic Python two-project concurrency regression test is included.
+- Build CI verified the packaged Node.js ABIs and native dependencies, 16 KB ELF LOAD alignment for `arm64-v8a` and `x86_64`, and APK zip alignment. The emulator job verified the x86_64 runtime and supplied ZIP fixtures; it does not establish arm64 physical-device behavior.
+- Actions artifact ZIP SHA-256: `35a80d9c057f07aa5c2c2c784db8dc06760040011bde6881b72a94615baa5fa0`. This digest identifies the downloaded artifact archive, not the APK file inside it.
+- Runtime report artifact: [Download from Actions](https://github.com/ishak6/novarun-development/actions/runs/49545101572/artifacts/16881468279).
+- Emulator screenshot artifact: [Download from Actions](https://github.com/ishak6/novarun-development/actions/runs/49545101572/artifacts/16881038742).
+- Main-branch candidate remains [Run #426](https://github.com/ishak6/novarun-development/actions/runs/47109474513); Run #430 is a PR build and must not be described as a main-branch release.
 
-Run #421 artifacts are Actions artifacts and may expire. Verify the downloaded APK locally before installation; physical arm64 device validation remains outstanding.
+Run #430 artifacts are time-limited Actions artifacts. Verify the downloaded APK locally before installation; physical arm64 device validation remains outstanding.
 
 ## A. Install and record device details
 
