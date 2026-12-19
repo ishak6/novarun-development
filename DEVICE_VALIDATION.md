@@ -4,20 +4,20 @@ This checklist covers device-only release gates that Android Emulator CI cannot 
 
 ## Test build
 
-- PR candidate: [Run #430](https://github.com/ishak6/novarun-development/actions/runs/49545101572) — commit `1ebde8ca2ff985acead2055a907035647ca35088`, branch `runtime/serialize-python-interpreter-mainline`.
-- Debug APK artifact: [Download from Actions](https://github.com/ishak6/novarun-development/actions/runs/49545101572/artifacts/16882366720).
-- Run #430 Build Debug APK and Android Emulator runtime jobs both completed successfully. The runtime instrumentation report states **8/8 tests passed**. The deterministic Python two-project concurrency regression test is included.
+- PR candidate: [Run #431](https://github.com/ishak6/novarun-development/actions/runs/50299645045) — commit `f24e3539bd07e64cd0e20b1f973ec60fbb1fb3ec`, branch `runtime/serialize-python-interpreter-mainline`.
+- Debug APK artifact: [Download from Actions](https://github.com/ishak6/novarun-development/actions/runs/50299645045/artifacts/17227567072).
+- Run #431 Build Debug APK and Android Emulator runtime jobs both completed successfully. The runtime instrumentation report states **8/8 tests passed**. The deterministic Python two-project concurrency regression test is included.
 - Build CI verified the packaged Node.js ABIs and native dependencies, 16 KB ELF LOAD alignment for `arm64-v8a` and `x86_64`, and APK zip alignment. The emulator job verified the x86_64 runtime and supplied ZIP fixtures; it does not establish arm64 physical-device behavior.
-- Actions artifact ZIP SHA-256: `35a80d9c057f07aa5c2c2c784db8dc06760040011bde6881b72a94615baa5fa0`. This digest identifies the downloaded artifact archive, not the APK file inside it.
-- Runtime report artifact: [Download from Actions](https://github.com/ishak6/novarun-development/actions/runs/49545101572/artifacts/16881468279).
-- Emulator screenshot artifact: [Download from Actions](https://github.com/ishak6/novarun-development/actions/runs/49545101572/artifacts/16881038742).
-- Main-branch candidate remains [Run #426](https://github.com/ishak6/novarun-development/actions/runs/47109474513); Run #430 is a PR build and must not be described as a main-branch release.
+- Actions artifact ZIP SHA-256: `71f8b4b7e019c23e293ae8a1d94782f8f972ae574267717d5f0746c5d0c65aba`. This digest identifies the downloaded artifact archive, not the APK file inside it.
+- Runtime report artifact: [Download from Actions](https://github.com/ishak6/novarun-development/actions/runs/50299645045/artifacts/17228736326).
+- Emulator screenshot artifact: [Download from Actions](https://github.com/ishak6/novarun-development/actions/runs/50299645045/artifacts/17228261725).
+- Main-branch candidate remains [Run #426](https://github.com/ishak6/novarun-development/actions/runs/47109474513); Run #431 is a PR build and must not be described as a main-branch release.
 
-Run #430 artifacts are time-limited Actions artifacts. Verify the downloaded APK locally before installation; physical arm64 device validation remains outstanding.
+Run #431 artifacts are time-limited Actions artifacts. Verify the downloaded APK locally before installation; physical arm64 device validation remains outstanding.
 
 ## A. Install and record device details
 
-1. Download the APK from the Run #421 Actions artifact link above.
+1. Download the APK from the Run #431 Actions artifact link above.
 2. Install it using Android's package installer. If signature mismatch is shown, stop; back up app data before considering uninstall/reinstall.
 3. Record: phone model, Android version, CPU ABI (arm64-v8a expected for most current phones), NovaRun version and install result.
 4. Grant only permissions required for the test. Do not grant unrelated accessibility, device-admin or special access.
