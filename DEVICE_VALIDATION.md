@@ -4,20 +4,20 @@ This checklist covers device-only release gates that Android Emulator CI cannot 
 
 ## Test build
 
-- Main-branch candidate: [Run #421](https://github.com/ishak6/novarun-development/actions/runs/46265678008) — commit `57111f92f3fc8a6d05eddaf54ac0074d6891c3c8`.
-- Debug APK artifact: [Download from Actions](https://github.com/ishak6/novarun-development/actions/runs/46265678008/artifacts/15311717196).
-- Run #421 Build Debug APK and Android Emulator runtime jobs both succeeded. The runtime suite passed **7/7 instrumentation tests**, including both supplied ZIP import → static preview → Node backend health checks, SQLite database creation, storefront/CSS serving, Android Keystore ECDSA TLS 1.2/1.3 handshakes, loopback-only cleartext policy, Node output quota, V8 heap cap and cancellable ZIP extraction.
-- The build verified the packaged Node.js ABIs and native dependencies, every packaged native library's ELF LOAD alignment at 16 KB for both `arm64-v8a` and `x86_64`, and APK `zipalign -P 16`. The runtime workflow used an Android 15 `google_apis_ps16k` x86_64 emulator; `scripts/verify-android-runtime.sh` explicitly requires `getconf PAGE_SIZE` to return **16384**.
-- APK size: **248,901,059 bytes**. APK SHA-256: `909c4b69e26a9dc171e3ac8ba6c6044d12c906aa10e29e6347d095082a96c8e0`.
-- Actions APK artifact ZIP SHA-256: `c7ea3fd51e0852b04c0dfad79b10b77238fcd9dbe051eefad0c1aaed030ff504`. This is the downloaded artifact archive digest, not the APK digest.
-- Runtime report artifact: [Download from Actions](https://github.com/ishak6/novarun-development/actions/runs/46265678008/artifacts/15312366734). Its ZIP SHA-256 is `4d866dbe249b0f7af0548bc88391e6cc186a7ea6652127062605a782e4464497`.
-- Older integration candidate: [Debug APK release 384.1](https://github.com/ishak6/novarun-development/releases/tag/novarun-debug-384-1). It includes PR #16 integration, but it is not the latest main-branch candidate.
+- PR candidate: [Run #431](https://github.com/ishak6/novarun-development/actions/runs/50299645045) — commit `f24e3539bd07e64cd0e20b1f973ec60fbb1fb3ec`, branch `runtime/serialize-python-interpreter-mainline`.
+- Debug APK artifact: [Download from Actions](https://github.com/ishak6/novarun-development/actions/runs/50299645045/artifacts/17227567072).
+- Run #431 Build Debug APK and Android Emulator runtime jobs both completed successfully. The runtime instrumentation report states **8/8 tests passed**. The deterministic Python two-project concurrency regression test is included.
+- Build CI verified the packaged Node.js ABIs and native dependencies, 16 KB ELF LOAD alignment for `arm64-v8a` and `x86_64`, and APK zip alignment. The emulator job verified the x86_64 runtime and supplied ZIP fixtures; it does not establish arm64 physical-device behavior.
+- Actions artifact ZIP SHA-256: `71f8b4b7e019c23e293ae8a1d94782f8f972ae574267717d5f0746c5d0c65aba`. This digest identifies the downloaded artifact archive, not the APK file inside it.
+- Runtime report artifact: [Download from Actions](https://github.com/ishak6/novarun-development/actions/runs/50299645045/artifacts/17228736326).
+- Emulator screenshot artifact: [Download from Actions](https://github.com/ishak6/novarun-development/actions/runs/50299645045/artifacts/17228261725).
+- Main-branch candidate remains [Run #426](https://github.com/ishak6/novarun-development/actions/runs/47109474513); Run #431 is a PR build and must not be described as a main-branch release.
 
-Run #421 artifacts are Actions artifacts and may expire. Verify the downloaded APK locally before installation; physical arm64 device validation remains outstanding.
+Run #431 artifacts are time-limited Actions artifacts. Verify the downloaded APK locally before installation; physical arm64 device validation remains outstanding.
 
 ## A. Install and record device details
 
-1. Download the APK from the Run #421 Actions artifact link above.
+1. Download the APK from the Run #431 Actions artifact link above.
 2. Install it using Android's package installer. If signature mismatch is shown, stop; back up app data before considering uninstall/reinstall.
 3. Record: phone model, Android version, CPU ABI (arm64-v8a expected for most current phones), NovaRun version and install result.
 4. Grant only permissions required for the test. Do not grant unrelated accessibility, device-admin or special access.
