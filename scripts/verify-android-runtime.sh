@@ -41,8 +41,15 @@ echo "Instrumentation package: $TEST_PACKAGE"
 # suite exercises services and background processes on the emulator.
 echo "Launching NovaRun to capture its emulator UI..."
 adb shell am force-stop com.mangalocalrunnerplus
+set +e
 LAUNCH_OUTPUT="$(adb shell am start -W -n com.mangalocalrunnerplus/.MainActivity 2>&1)"
+LAUNCH_EXIT=$?
+set -e
 printf '%s\n' "$LAUNCH_OUTPUT"
+if [ "$LAUNCH_EXIT" -ne 0 ]; then
+  echo "::error::adb shell am start failed with exit code $LAUNCH_EXIT; see ActivityManager output above."
+  exit "$LAUNCH_EXIT"
+fi
 if ! printf '%s\n' "$LAUNCH_OUTPUT" | grep -q 'Status: ok'; then
   echo "::error::NovaRun MainActivity did not launch successfully; screenshot was not captured."
   exit 1
