@@ -74,6 +74,16 @@ set -e
 cat "$REPORT_DIR/instrumentation.txt"
 adb logcat -d -t 5000 > "$REPORT_DIR/logcat.txt" || true
 
+# Preserve Android's structured crash/exit diagnostics before failing the job.
+# These reports distinguish Java exceptions, native tombstones and OS kills;
+# the ordinary logcat ring buffer may contain only the abbreviated backtrace.
+adb shell dumpsys activity exit-info com.mangalocalrunnerplus 2>&1 \
+  | tail -c 1048576 > "$REPORT_DIR/process-exit-info.txt" || true
+adb shell dumpsys dropbox --print data_app_native_crash 2>&1 \
+  | tail -c 2097152 > "$REPORT_DIR/native-crashes.txt" || true
+adb shell dumpsys dropbox --print SYSTEM_TOMBSTONE_PROTO_WITH_HEADERS 2>&1 \
+  | tail -c 2097152 > "$REPORT_DIR/system-tombstones.txt" || true
+
 if [ "$TEST_EXIT" -ne 0 ] || ! grep -Eq 'OK.*[0-9]+ tests?' "$REPORT_DIR/instrumentation.txt" || grep -Eq 'FAILURES!!!|INSTRUMENTATION_FAILED|shortMsg=' "$REPORT_DIR/instrumentation.txt"; then
   echo "Android instrumentation tests did not pass."
   exit 1
