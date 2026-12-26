@@ -16,7 +16,7 @@ Actions artifacts are retained for a limited period and may expire. Download the
 
 ## A. Install and record device details
 
-1. Download the APK from the Run #421 Actions artifact link above.
+1. Download the APK from the Run #435 Actions artifact link above.
 2. Install it using Android's package installer. If signature mismatch is shown, stop; back up app data before considering uninstall/reinstall.
 3. Record: phone model, Android version, CPU ABI (arm64-v8a expected for most current phones), NovaRun version and install result.
 4. Grant only permissions required for the test. Do not grant unrelated accessibility, device-admin or special access.
