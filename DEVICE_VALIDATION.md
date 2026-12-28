@@ -4,11 +4,11 @@ This checklist covers device-only release gates that Android Emulator CI cannot 
 
 ## Test build
 
-- Current main-branch candidate: [Run #435](https://github.com/ishak6/novarun-development/actions/runs/51332900573) — commit `d2b562b8458acddea45319efbad14bea023941ee`, verified on 2026-12-23.
+- Current main-branch candidate: [Run #437](https://github.com/ishak6/novarun-development/actions/runs/51950220988) — commit `32b425509d6ddcf12d53785b000577c50987f041`, verified on 2026-12-26.
 - Build Debug APK and Android Emulator runtime jobs both succeeded. All listed steps in both jobs completed successfully.
-- Debug APK Actions artifact: [Download from Run #435](https://github.com/ishak6/novarun-development/actions/runs/51332900573/artifacts/17662202236). Artifact size: **108,179,970 bytes**. Artifact ZIP SHA-256: `ba9ec592fab836e61ee04c07c471fb77dd12ba9ef97febd6c9df58251197c439`. This digest is for the downloaded Actions artifact archive, **not** the APK file itself.
-- Runtime report artifact: [Download from Run #435](https://github.com/ishak6/novarun-development/actions/runs/51332900573/artifacts/17662733717).
-- Emulator screenshot artifact: [Download from Run #435](https://github.com/ishak6/novarun-development/actions/runs/51332900573/artifacts/17663056383).
+- Debug APK Actions artifact: [Download from Run #437](https://github.com/ishak6/novarun-development/actions/runs/51950220988/artifacts/17912557799). Artifact size: **108,179,974 bytes**. Artifact ZIP SHA-256: `0bdf2676bdd0e4bd621608bb077fe5c2a1f9e2a2fc3afaed6437dbeff7d232c2`. This digest is for the downloaded Actions artifact archive, **not** the APK file itself.
+- Runtime report artifact: [Download from Run #437](https://github.com/ishak6/novarun-development/actions/runs/51950220988/artifacts/17913300578).
+- Emulator screenshot artifact: [Download from Run #437](https://github.com/ishak6/novarun-development/actions/runs/51950220988/artifacts/17913455128).
 - The workflow verifies the embedded Node.js native libraries for `arm64-v8a` and `x86_64`, their packaged dependencies, 16 KB ELF LOAD alignment, APK zip alignment, and runs the Android 15 x86_64 16 KB-page emulator suite.
 - Emulator CI is not physical-device acceptance. The physical arm64 device, vendor lifecycle, and browser trust checks below remain release gates.
 
@@ -16,7 +16,7 @@ Actions artifacts are retained for a limited period and may expire. Download the
 
 ## A. Install and record device details
 
-1. Download the APK from the Run #435 Actions artifact link above.
+1. Download the APK from the Run #437 Actions artifact link above.
 2. Install it using Android's package installer. If signature mismatch is shown, stop; back up app data before considering uninstall/reinstall.
 3. Record: phone model, Android version, CPU ABI (arm64-v8a expected for most current phones), NovaRun version and install result.
 4. Grant only permissions required for the test. Do not grant unrelated accessibility, device-admin or special access.
